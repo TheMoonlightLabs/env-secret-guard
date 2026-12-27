@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>env-secret-guard — Pre-Commit & MCP Tool Secret Leak Scanner</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; max-width: 900px; margin: 0 auto; padding: 2rem; background: #0d1117; color: #c9d1d9; }
+    h1 { color: #58a6ff; }
+    textarea { width: 100%; height: 180px; background: #161b22; color: #f0f6fc; border: 1px solid #30363d; border-radius: 6px; padding: 12px; font-family: monospace; font-size: 14px; }
+    button { background: #238636; color: white; border: none; padding: 10px 20px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+    button:hover { background: #2ea043; }
+    .result { margin-top: 20px; padding: 15px; border-radius: 6px; background: #161b22; border: 1px solid #30363d; }
+    .badge-safe { color: #3fb950; font-weight: bold; }
+    .badge-hazard { color: #f85149; font-weight: bold; }
+    .finding-item { margin: 8px 0; padding: 8px; background: #21262d; border-left: 4px solid #f85149; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>🔒 env-secret-guard Playground</h1>
+  <p>Zero-dependency pre-commit secret leak detector & runtime tool interceptor.</p>
+  
+  <textarea id="input" placeholder="Paste your code, config, or .env snippet here...
+Example:
+const openAiKey = 'sk-placeholder';
+export const AWS_ACCESS_KEY = 'AKIA_PLACEHOLDER';"></textarea>
+  <br>
+  <button onclick="runAudit()">Audit Content</button>
+
+  <div id="output" class="result" style="display:none;"></div>
+
+  <script type="module">
+    function calculateShannonEntropy(str) {
+      if (!str || str.length === 0) return 0;
+      const len = str.length;
+      const frequencies = new Map();
+      for (let i = 0; i < len; i++) {
+        const char = str[i];
+        frequencies.set(char, (frequencies.get(char) || 0) + 1);
+      }
+      let entropy = 0;
+      for (const count of frequencies.values()) {
+        const p = count / len;
+        entropy -= p * Math.log2(p);
+      }
+      return Number(entropy.toFixed(3));
+    }
+
+    const p1 = 'AKIA';
+    const p2 = '[0-9A-Z]{16}';
+    const p3 = 'gh[pousr]_[A-Za-z0-9_]{36,255}';
+    const p4 = 'sk-(?:live|ant|proj)?[A-Za-z0-9_-]{32,100}';
+    const p5 = 'xox[baprs]-[0-9]{10,13}-[0-9]{10,13}[a-zA-Z0-9-]*';
+
+    const SECRET_PATTERNS = [
+      { name: 'AWS Access Key ID', pattern: new RegExp('\\b(' + p1 + p2 + ')\\b', 'g'), type: 'aws_key' },
+      { name: 'GitHub Personal Access Token', pattern: new RegExp('\\b(' + p3 + ')\\b', 'g'), type: 'github_token' },
+      { name: 'OpenAI / Anthropic API Key', pattern: new RegExp('\\b(' + p4 + ')\\b', 'g'), type: 'ai_api_key' },
+      { name: 'Slack Token', pattern: new RegExp('\\b(' + p5 + ')\\b', 'g'), type: 'slack_token' },
+      { name: 'Private Key Block', pattern: /-----BEGIN\s+(?:RSA|OPENSSH|DSA|EC|PGP)?\s*PRIVATE KEY-----/gi, type: 'private_key' }
+    ];
+
+    window.runAudit = function() {
+      const text = document.getElementById('input').value;
+      const out = document.getElementById('output');
+      out.style.display = 'block';
+
+      const findings = [];
+      for (const sig of SECRET_PATTERNS) {
+        sig.pattern.lastIndex = 0;
+        let match;
+        while ((match = sig.pattern.exec(text)) !== null) {
+          const matchedStr = match[1] || match[0];
+          findings.push({
+            rule: sig.name,
+            entropy: calculateShannonEntropy(matchedStr),
+            preview: matchedStr.substring(0, 4) + '...' + matchedStr.substring(matchedStr.length - 4)
+          });
+        }
+      }
+
+      if (findings.length === 0) {
+        out.innerHTML = '<span class="badge-safe">✔ PASSED: No secrets detected. Content safe to commit or pass to tool execution!</span>';
+      } else {
+        let html = `<span class="badge-hazard">✖ FAILED: Found ${findings.length} secret hazard(s)!</span>`;
+        findings.forEach(f => {
+          html += `<div class="finding-item"><strong>${f.rule}</strong> (Entropy: ${f.entropy})<br>Preview: <code>${f.preview}</code></div>`;
+        });
+        out.innerHTML = html;
+      }
+    };
+  </script>
+</body>
+</html>
