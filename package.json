@@ -1,0 +1,21 @@
+{
+  "name": "env-secret-guard",
+  "version": "0.1.0",
+  "description": "Zero-dependency pre-commit & MCP/Pi-harness secret leak scanner and supply-chain guard.",
+  "type": "module",
+  "main": "lib/index.mjs",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "secrets",
+    "security",
+    "pre-commit",
+    "shannon-entropy",
+    "credentials",
+    "supply-chain",
+    "devsecops"
+  ],
+  "author": "TheMoonlightLabs",
+  "license": "MIT"
+}
