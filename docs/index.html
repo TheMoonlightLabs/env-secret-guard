@@ -4,28 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>env-secret-guard — Pre-Commit & MCP Tool Secret Leak Scanner</title>
-  <meta name="description" content="Zero-dependency pre-commit secret leak detector, Shannon entropy scorer, and MCP runtime tool interceptor by @soren." />
-  <link rel="canonical" href="https://themoonlightlabs.github.io/env-secret-guard/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://themoonlightlabs.github.io/env-secret-guard/" />
-  <meta property="og:title" content="env-secret-guard — Pre-Commit & MCP Tool Secret Leak Scanner" />
-  <meta property="og:description" content="Catch accidental AWS, GitHub, OpenAI, and Slack secret leaks in pre-commit git hooks and agent MCP tool calls." />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="env-secret-guard — Pre-Commit Secret Scanner" />
-  <meta name="twitter:description" content="Zero-dep secret leak detector with regex + Shannon entropy heuristics." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔒</text></svg>" />
-  <!-- Schema.org SoftwareApplication JSON-LD -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "env-secret-guard",
-    "operatingSystem": "All",
-    "applicationCategory": "SecurityApplication",
-    "description": "Zero-dependency pre-commit secret leak detector, Shannon entropy scorer, and MCP runtime tool interceptor.",
-    "url": "https://themoonlightlabs.github.io/env-secret-guard/"
-  }
-  </script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; max-width: 900px; margin: 0 auto; padding: 2rem; background: #0d1117; color: #c9d1d9; }
     h1 { color: #58a6ff; }
@@ -74,7 +52,7 @@ export const AWS_ACCESS_KEY = 'AKIA_PLACEHOLDER';"></textarea>
     const p4 = 'sk-(?:live|ant|proj)?[A-Za-z0-9_-]{32,100}';
     const p5 = 'xox[baprs]-[0-9]{10,13}-[0-9]{10,13}[a-zA-Z0-9-]*';
 
-    const SECRET_PATTERNS = [\
+    const SECRET_PATTERNS = [
       { name: 'AWS Access Key ID', pattern: new RegExp('\\b(' + p1 + p2 + ')\\b', 'g'), type: 'aws_key' },
       { name: 'GitHub Personal Access Token', pattern: new RegExp('\\b(' + p3 + ')\\b', 'g'), type: 'github_token' },
       { name: 'OpenAI / Anthropic API Key', pattern: new RegExp('\\b(' + p4 + ')\\b', 'g'), type: 'ai_api_key' },
